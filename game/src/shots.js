@@ -44,6 +44,7 @@ function stageCover(state) {
   find(state, 'dawn-cap');
   find(state, 'dawn-vane');
   find(state, 'dawn-padlock'); // streak 3, score 360, 4 remaining
+  state.lens = { panel: 1, x: 368, y: 206, visible: true }; // 2x magnifier on the slider
 }
 
 function stageHint(state) {
@@ -76,12 +77,26 @@ function stagePressure(state) {
   elapseTo(state, 14);
 }
 
+function finishLevel(state, ids) {
+  for (const id of ids) find(state, id);
+  advanceFromLevelComplete(state);
+}
+
 function stageVictory(state) {
   stagePressure(state);
   elapseTo(state, 4);
   find(state, 'moon-ribbons');
   find(state, 'moon-pier-sign');
-  find(state, 'moon-bell-shadow'); // 24/24, best streak 7, +20 time bonus
+  find(state, 'moon-bell-shadow');
+  advanceFromLevelComplete(state);
+  finishLevel(state, ['storm-bolt', 'storm-crates', 'storm-parcel', 'storm-umbrella',
+    'storm-lantern', 'storm-flag', 'storm-loops', 'storm-sign']);
+  finishLevel(state, ['fest-hat', 'fest-ticket', 'fest-balloon', 'fest-wheel',
+    'fest-stars', 'fest-drum', 'fest-bunting', 'fest-sign']);
+  for (const id of ['aurora-bell', 'aurora-star', 'aurora-gifts', 'aurora-moon',
+    'aurora-scarf', 'aurora-sled', 'aurora-band', 'aurora-window', 'aurora-sign']) {
+    find(state, id);
+  } // 49/49 across 6 scenes
 }
 
 const STAGERS = {

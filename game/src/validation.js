@@ -6,8 +6,8 @@ import { PANEL, LEVELS, DIFFERENCES, differencesForLevel } from './differences.j
 
 export function validateDifferences() {
   const problems = [];
-  const expected = [7, 8, 9];
-  if (DIFFERENCES.length !== 24) problems.push(`expected 24 differences, got ${DIFFERENCES.length}`);
+  const expected = [7, 8, 9, 8, 8, 9];
+  if (DIFFERENCES.length !== 49) problems.push(`expected 49 differences, got ${DIFFERENCES.length}`);
   LEVELS.forEach((level, index) => {
     const count = differencesForLevel(index).length;
     if (count !== expected[index]) {

@@ -55,6 +55,17 @@ export function attachInput(canvas, getState, handlers) {
     return undefined;
   });
 
+  canvas.addEventListener('pointermove', (event) => {
+    const hit = panelPoint(toLogical(canvas, event));
+    const state = getState();
+    if (hit) state.lens = { panel: hit.panel, x: hit.x, y: hit.y, visible: true };
+    else state.lens.visible = false;
+  });
+  canvas.addEventListener('pointerleave', () => { getState().lens.visible = false; });
+  window.addEventListener('keyup', (event) => {
+    if (event.key.toLowerCase() === 'f') getState().flicker = false;
+  });
+
   window.addEventListener('keydown', (event) => {
     const state = getState();
     const key = event.key.toLowerCase();
@@ -67,6 +78,7 @@ export function attachInput(canvas, getState, handlers) {
     if (state.screen === SCREEN.TIME_UP && key === 'r') return handlers.onRetry();
     if (state.screen !== SCREEN.PLAYING) return undefined;
     if (key === 'h') return handlers.onHint();
+    if (key === 'f') { state.flicker = true; return undefined; }
     if (key === 'a' || key === 'b') {
       state.cursor.panel = key === 'a' ? 0 : 1;
       state.cursor.visible = true;

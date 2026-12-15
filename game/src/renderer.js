@@ -15,11 +15,12 @@ import { activeHintTarget, hintQuadrant, focusSquare, bracketCorners } from './h
 import { paintDawnDock } from './dawn-dock.js';
 import { paintCloudRelay } from './cloud-relay.js';
 import { paintMoonPier } from './moon-pier.js';
+import { paintStormSorting, paintHarborFestival, paintAuroraExpress } from './extra-scenes.js';
 import { isMuted } from './audio.js';
 
 export const VIEW = { width: 1280, height: 800 };
 export const PANEL_ORIGINS = [{ x: 24, y: 136 }, { x: 648, y: 136 }];
-const PAINTERS = [paintDawnDock, paintCloudRelay, paintMoonPier];
+const PAINTERS = [paintDawnDock, paintCloudRelay, paintMoonPier, paintStormSorting, paintHarborFestival, paintAuroraExpress];
 const FONT = '"Trebuchet MS", Verdana, sans-serif';
 
 export const BUTTONS = {
@@ -41,13 +42,16 @@ function panelPath(ctx, origin) {
   roundedRect(ctx, origin.x, origin.y, PANEL.width, PANEL.height, 16);
 }
 
-function drawPanel(ctx, state, panelIndex) {
+function drawPanel(ctx, state, panelIndex, now = 0) {
   const origin = PANEL_ORIGINS[panelIndex];
   ctx.save();
   panelPath(ctx, origin);
   ctx.clip();
   ctx.translate(origin.x, origin.y);
-  PAINTERS[state.levelIndex](ctx, panelIndex === 0 ? 'A' : 'B');
+  // Blink comparator: holding F flickers panel B between the two printings so
+  // every difference pops; panel A stays the reference.
+  const flickerA = panelIndex === 1 && state.flicker && Math.floor(now * 4) % 2 === 0;
+  PAINTERS[state.levelIndex](ctx, panelIndex === 0 || flickerA ? 'A' : 'B');
   ctx.restore();
   panelPath(ctx, origin);
   ctx.strokeStyle = IVORY;
@@ -167,7 +171,7 @@ function drawHeader(ctx, state, now) {
   envelope(ctx, 58, 46, 58, 42, -0.08, { seal: true, address: false });
   text(ctx, 'WHALE MAIL', 100, 44, 46, IVORY);
   const level = LEVELS[state.levelIndex];
-  text(ctx, `0${state.levelIndex + 1}/03 · ${level.name}`, 102, 92, 24, POSTAL_YELLOW);
+  text(ctx, `0${state.levelIndex + 1}/06 · ${level.name}`, 102, 92, 24, POSTAL_YELLOW);
   // The remaining counter on its postal-yellow ticket: loudest element on screen.
   roundedRect(ctx, 448, 14, 384, 96, 16);
   fillStroke(ctx, POSTAL_YELLOW, 5);
@@ -351,14 +355,15 @@ function drawTitleOverlay(ctx) {
   const card = certificate(ctx, 760, 470);
   envelope(ctx, 640, card.y + 78, 110, 78, -0.06, { stamp: true });
   text(ctx, 'WHALE MAIL', 640, card.y + 168, 64, NAVY, 'center');
-  text(ctx, 'Spot 24 printing errors across 3 sky deliveries', 640, card.y + 216, 26, INK, 'center', 700);
+  text(ctx, 'Spot 49 printing errors across 6 sky deliveries', 640, card.y + 216, 26, INK, 'center', 700);
   const lines = [
     'Two editions of each postcard arrived — stamp every difference.',
     'Clean finds build a streak: 100 · 120 · 140 · 160 · 180.',
     'A miss costs 3s. HINT brackets a quadrant; FOCUS narrows it.',
+    'Hover for the 2x magnifier lens. Hold F to flicker-compare.',
     'Click either picture, or inspect with arrow keys + Enter.',
   ];
-  lines.forEach((value, i) => text(ctx, value, 640, card.y + 262 + i * 36, 22, INK, 'center', 700));
+  lines.forEach((value, i) => text(ctx, value, 640, card.y + 254 + i * 32, 21, INK, 'center', 700));
   primaryButton(ctx, 'START DELIVERY');
 }
 
@@ -418,22 +423,56 @@ function drawVictoryOverlay(ctx, state) {
   dimScene(ctx, 0.34);
   const card = certificate(ctx, 820, 470);
   text(ctx, 'ALL MAIL DELIVERED', 640, card.y + 66, 56, NAVY, 'center');
-  text(ctx, `${totalFound(state)} / 24 DIFFERENCES FOUND`, 640, card.y + 122, 32, '#2e8f86', 'center');
-  text(ctx, `FINAL SCORE ${state.score.toLocaleString('en-US')}`, 640, card.y + 172, 40, NAVY, 'center');
+  text(ctx, `${totalFound(state)} / 49 DIFFERENCES FOUND`, 640, card.y + 122, 32, '#2e8f86', 'center');
+  text(ctx, `FINAL SCORE ${state.score.toLocaleString('en-US')}`, 640, card.y + 162, 36, NAVY, 'center');
   // Three miniature destination postcards, each stamped.
   LEVELS.forEach((level, i) => {
-    const x = 640 + (i - 1) * 238;
-    const y = card.y + 262;
-    roundedRect(ctx, x - 104, y - 52, 208, 104, 12);
-    fillStroke(ctx, ['#ffd9a8', '#a8e6dd', '#23406b'][i], 4);
-    star(ctx, x - 70, y - 24, 15, POSTAL_YELLOW, 5);
-    envelope(ctx, x + 44, y - 12, 66, 46, -0.07, { stamp: true, address: false });
-    text(ctx, level.name, x, y + 78, 21, NAVY, 'center');
-    deliveredStamp(ctx, x - 6, y + 28, 30, -0.12);
+    const x = 640 + ((i % 3) - 1) * 238;
+    const y = card.y + 222 + Math.floor(i / 3) * 84;
+    roundedRect(ctx, x - 104, y - 38, 208, 76, 12);
+    fillStroke(ctx, ['#ffd9a8', '#a8e6dd', '#23406b', '#3f8f96', '#e88ca0', '#173a5c'][i], 4);
+    star(ctx, x - 70, y - 16, 13, POSTAL_YELLOW, 5);
+    envelope(ctx, x + 44, y - 8, 58, 40, -0.07, { stamp: true, address: false });
+    text(ctx, level.name, x, y + 24, 17, NAVY, 'center');
+    deliveredStamp(ctx, x - 34, y + 2, 22, -0.12);
   });
   text(ctx, `Hints used ${state.hintsUsed} · Misses ${state.misses} · Best streak ${state.bestStreak}`,
-    640, card.y + 392, 25, INK, 'center', 700);
+    640, card.y + 382, 24, INK, 'center', 700);
   primaryButton(ctx, 'PLAY AGAIN');
+}
+
+
+/** 2x magnifier lens: repaints the hovered panel scaled inside a brass ring. */
+function drawLens(ctx, state) {
+  if (!state.lens.visible || state.screen !== SCREEN.PLAYING) return;
+  const origin = PANEL_ORIGINS[state.lens.panel];
+  const cx = origin.x + state.lens.x;
+  const cy = origin.y + state.lens.y;
+  const radius = 108;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.translate(cx, cy);
+  ctx.scale(2, 2);
+  ctx.translate(-state.lens.x, -state.lens.y);
+  PAINTERS[state.levelIndex](ctx, state.lens.panel === 0 ? 'A' : 'B');
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = NAVY;
+  ctx.lineWidth = 12;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.strokeStyle = POSTAL_YELLOW;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  line(ctx, cx + radius * 0.72, cy + radius * 0.72, cx + radius * 1.12, cy + radius * 1.12, NAVY, 16);
+  line(ctx, cx + radius * 0.72, cy + radius * 0.72, cx + radius * 1.12, cy + radius * 1.12, POSTAL_YELLOW, 8);
+  circle(ctx, cx - radius + 26, cy - radius + 26, 21, NAVY, 3);
+  text(ctx, '2x', cx - radius + 26, cy - radius + 27, 20, POSTAL_YELLOW, 'center');
+  if (state.flicker) text(ctx, 'FLICKER', cx, cy + radius + 24, 22, AMBER, 'center');
 }
 
 /** Draw the whole frame for `state` at time `now` (seconds). */
@@ -441,8 +480,9 @@ export function drawGame(ctx, state, now) {
   ctx.fillStyle = NAVY;
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
   drawHeader(ctx, state, now);
-  drawPanel(ctx, state, 0);
-  drawPanel(ctx, state, 1);
+  drawPanel(ctx, state, 0, now);
+  drawPanel(ctx, state, 1, now);
+  drawLens(ctx, state);
   drawMarkers(ctx, state, now);
   drawHint(ctx, state, now);
   drawFloatersAndMisses(ctx, state, now);

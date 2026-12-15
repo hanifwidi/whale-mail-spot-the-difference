@@ -1,6 +1,6 @@
 // WHALE MAIL entrypoint (Node 22, standard library only). The game itself is the static
-// canvas game under game/ — three illustrated sky deliveries, 24 authored differences,
-// timed streaks and two-step hints, no library and no network request. This program
+// canvas game under game/ — six illustrated sky deliveries, 49 authored differences,
+// magnifier lens, flicker compare, timed streaks and two-step hints, no library and no network request. This program
 // hands it in: it copies game/ and screenshots/ from beside this file to /output and
 // writes /output/dossier.json, the summary the judge reads, with the vendored make.fun
 // library. The first screenshot by name (1-cover.jpg) is the cover: Dawn Dock mid-hunt,
@@ -9,7 +9,7 @@
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-const ENTRY_NAME = 'WHALE MAIL — Spot 24 Differences Across 3 Illustrated Sky Deliveries';
+const ENTRY_NAME = 'WHALE MAIL — Spot 49 Differences Across 6 Illustrated Sky Deliveries | Magnifier Lens, Flicker Compare & Timed Streaks';
 void ENTRY_NAME;
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';

@@ -1,4 +1,4 @@
-# WHALE MAIL — Spot 24 Differences Across 3 Illustrated Sky Deliveries | Timed Streaks & 2-Step Hints
+# WHALE MAIL — Spot 49 Differences Across 6 Illustrated Sky Deliveries | Magnifier Lens, Flicker Compare & Timed Streaks
 
 ![make.fun competition](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)
 ![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/hanifwidi/whale-mail-spot-the-difference/rank.svg)
@@ -14,8 +14,9 @@ Entry for the make.fun competition
 
 ## The game
 
-- **3 illustrated deliveries** — Dawn Dock (7 differences), Cloud Relay (8),
-  Moon Pier (9): 24 authored differences in all, each one a deliberate
+- **6 illustrated deliveries** — Dawn Dock (7 differences), Cloud Relay (8),
+  Moon Pier (9), Storm Sorting (8), Harbor Festival (8), Aurora Express (9):
+  49 authored differences in all, each one a deliberate
   printing error hidden by design: color swaps, missing and extra props,
   moved sliders, resized medallions, flipped emblems, pattern changes,
   count changes, sign changes, a vanished shadow, a changed cutout shape,
@@ -23,6 +24,9 @@ Entry for the make.fun competition
 - **Timed streaks** — consecutive clean finds score 100/120/140/160/180;
   a miss costs 3 seconds and breaks the streak; finishing a scene banks
   5 points per second left.
+- **Magnifier lens + flicker compare** — hover either picture for a 2x brass
+  magnifier; hold F and panel B blink-compares between the two printings so
+  every difference pops.
 - **2-step hints** — HINT (−5s) brackets the quadrant in both pictures;
   FOCUS (−8s more) narrows the same target with four amber indicators.
   An assisted find scores 50 and never advances the streak.
@@ -47,7 +51,7 @@ Then open the page in a desktop browser and press START DELIVERY.
 
 - `game/` — the playable game as static files (`game/index.html` plus the
   ES modules under `game/src/`, one clear job each: scene painters for the
-  three deliveries, the 24 difference records, game state, renderer,
+  six deliveries, the 49 difference records, game state, renderer,
   hints, input, audio, screenshot staging, validation).
 - `screenshots/` — 4 real renders of the game: cover, hint, pressure,
   victory.

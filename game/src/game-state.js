@@ -39,6 +39,8 @@ export function createGame() {
     floaters: [], // { x, y, panel, text, color, bornAt }
     missMarks: [], // { x, y, panel, bornAt }
     cursor: { panel: 0, x: 304, y: 280, visible: false },
+    lens: { panel: 0, x: 304, y: 280, visible: false }, // 2x magnifier follows the pointer
+    flicker: false, // hold F: blink comparator swaps panel B between printings
     lastInspectAt: -Infinity,
     lastTickSecond: null,
     levelBonus: 0,
